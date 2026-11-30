@@ -1,5 +1,8 @@
 = Contributing to Spring Vault
 
+First off, thank you for taking the time to contribute!
+👍 🎉
+
 Spring Vault is released under the Apache 2.0 license. If you would like to contribute something, or want to hack on the code this document should help you get started.
 
 == Code of Conduct
@@ -10,40 +13,103 @@ By participating, you are expected to uphold this code. Please report unacceptab
 == Using GitHub Issues
 
 We use GitHub issues to track bugs and enhancements.
-If you have a general usage question please ask on https://stackoverflow.com[Stack Overflow].
+If you have a general usage question, please ask on https://stackoverflow.com[Stack Overflow].
 The Spring Vault team and the broader community monitor the https://stackoverflow.com/tags/spring-vault[`spring-vault`] tag.
 
 If you are reporting a bug, please help to speed up problem diagnosis by providing as much information as possible.
 Ideally, that would include a small sample project that reproduces the problem.
 
+[[security-vulnerabilities]]
 == Reporting Security Vulnerabilities
 
 If you think you have found a security vulnerability in Spring Vault please *DO NOT* disclose it publicly until we've had a chance to fix it.
 Please don't report security vulnerabilities using GitHub issues, instead head over to https://spring.io/security-policy and learn how to disclose them responsibly.
 
-== Include a Signed Off By Trailer
+[[how-to-contribute]]
+== How to Contribute
 
+[[discuss]]
+=== Discuss
+
+If you have a question, check the https://stackoverflow.com/questions/tagged/spring-vault[`spring-vault` tag on Stack Overflow].
+Find an existing discussion, or start a new one if necessary.
+
+If you believe there is an issue, search through existing issues trying a few different ways to find discussions, past or current, that are related to the issue.
+Reading those discussions helps you to learn about the issue, and helps us to make a decision.
+
+[[quickstart]]
+=== Quickstart
+
+For the impatient, if you want to submit a quick pull request (polishing, trivial fix, documentation fix):
+
+1. API changes require discussion, use cases, etc.
+Code comes later.
+Create an issue in the GitHub issue tracker and stop here.
+In every other case continue with step 2.
+2. Apply the formatter and import order settings in link:etc/ide[`etc/ide`] to your changes.
+Don't submit any formatting-related changes.
+3. Make sure you submit test cases (unit or integration tests) that back your changes.
+4. Try to reuse existing test sample code (domain classes).
+Try not to amend existing test cases but create new ones dedicated to the changes you're making to the codebase.
+Try to test as locally as possible but potentially also add integration tests.
+5. In the Javadoc for the newly added test cases refer to the issue the changes apply to like this
++
+[source,java]
+----
+@Test // GH-???
+void yourTestMethod() { … }
+----
++
+6. Make sure you added yourself as author in the headers of the classes you touched.
+Amend the date range in the Apache License header if needed.
+For new types, add the license header (copy from another file and set the current year only).
+7. Make sure you follow the <<commit-messages>> guidelines.
+8. Make sure you provide your full name and an email address registered with your GitHub account.
 All commits must include a __Signed-off-by__ trailer at the end of each commit message to indicate that the contributor agrees to the Developer Certificate of Origin.
-For additional details, please refer to the blog post https://spring.io/blog/2025/01/06/hello-dco-goodbye-cla-simplifying-contributions-to-spring[Hello DCO, Goodbye CLA: Simplifying Contributions to Spring].
+9. You may sign your commits with a GPG key.
+As we generally cherry-pick commits for merging, it can happen that your signature is replaced by a signature from a maintainer that pushes your changes to the target branches.
 
-== Code Conventions and Housekeeping
+[[participate-in-reviews]]
+=== Participate in Reviews
 
-None of these is essential for a pull request, but they will all help.  They can also be
-added after the original pull request but before a merge.
+Helping to review pull requests is another great way to contribute.
+Your feedback can help to shape the implementation of new features.
+Please leave formal approval or rejection of pull requests to Spring Vault committers.
 
-* We use the Spring Framework code formatter settings located in `etc/ide` (Eclipse formatter and import order).
-  If you follow the https://github.com/spring-projects/spring-vault/wiki/Working-with-the-Code#using-an-ide["Using an IDE"] instructions, IntelliJ IDEA and Eclipse apply the project formatting automatically.
-  Please don't submit formatting-only changes.
-* Make sure all new `.java` files have a Javadoc class comment with at least an `@author` tag identifying you, and preferably at least a paragraph on what the class is for.
-* Add the ASF license header comment to all new `.java` files (copy from existing files in the project).
-* Add yourself as an `@author` to the `.java` files that you modify substantially (more than cosmetic changes).
-* Add some Javadocs.
-* A few unit tests would help a lot as well -- someone has to do it.
-  Name unit tests `+++*UnitTests+++` and tests that need a running Vault server `+++*IntegrationTests+++`.
-* Unit tests run with `./mvnw test`.
-  Integration tests run as part of `./mvnw verify` and require a Vault server, see https://github.com/spring-projects/spring-vault/wiki/Working-with-the-Code#tests-requiring-a-vault-server[Tests Requiring a Vault Server].
-* If no-one else is using your branch, please rebase it against the current main branch (or other target branch in the project).
-* When writing a commit message please follow https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html[these conventions] and the https://github.com/spring-projects/spring-vault/wiki/Working-with-the-Code#commit-messages[Spring Vault commit message style]: end the summary line with a period and reference the issue at the bottom using `Closes #123`.
+[[reference-documentation]]
+=== Reference Documentation
+
+The reference documentation lives within the code located at the `src/main/antora` directory, in https://asciidoctor.org/[Asciidoctor format] via https://antora.org/[Antora].
+
+When making changes locally, run `./mvnw -Pantora -pl spring-vault-distribution antora` and browse the result under `spring-vault-distribution/target/antora/site/`.
+
+Asciidoctor also supports live editing.
+For more details read https://asciidoctor.org/docs/editing-asciidoc-with-live-preview/[Editing AsciiDoc with Live Preview].
+
+[[commit-messages]]
+=== Commit messages
+
+The commit message should follow the following style:
+
+* The first line contains the summary starting with a capital letter.
+* Finish the summary with a dot.
+* In the description, don't use single line breaks.
+No manual wrapping.
+Separate paragraphs by a blank line.
+* During merges, add a reference to the original pull request.
+* To close a GitHub issue, use https://docs.github.com/en/free-pro-team@latest/github/managing-your-work-on-github/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword[GitHub syntax to reference issues].
+* Add related references at the very bottom (also see the section on pull requests below).
+
+[source]
+----
+Summary of the commit (try to stay under 80 characters).
+
+Additional explanations if necessary.
+
+Original pull request #?? (can be omitted when there's no ticket using Closes #?? syntax)
+Closes #?? (optionally close tickets)
+Related tickets #??? (optionally refer to related tickets)
+----
 
 == Working with the Code
 
