@@ -17,6 +17,7 @@
 package org.springframework.vault.core;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -28,15 +29,23 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.util.Assert;
 import org.springframework.vault.client.VaultClient;
+import org.springframework.vault.support.JacksonCompat.MessageConverterSource;
 import org.springframework.web.client.RequestCallback;
 import org.springframework.web.client.ResponseExtractor;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestOperations;
 
+/**
+ * {@link RestOperations} backed by a Vault client.
+ *
+ * @author Max B
+ */
 @SuppressWarnings("NullAway")
-record RestClientOperationsWrapper(VaultClient vaultClient) implements RestOperations {
+record RestClientOperationsWrapper(VaultClient vaultClient, List<HttpMessageConverter<?>> messageConverters)
+		implements RestOperations, MessageConverterSource {
 
 	RestClientOperationsWrapper {
 		Assert.notNull(vaultClient, "RestClient must not be null");

@@ -16,11 +16,14 @@
 
 package org.springframework.vault.client;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.util.Assert;
 import org.springframework.vault.support.ClientOptions;
 import org.springframework.vault.support.SslConfiguration;
@@ -32,6 +35,7 @@ import org.springframework.web.util.UriBuilderFactory;
  * Default implementation of {@link VaultClient.Builder}.
  *
  * @author Mark Paluch
+ * @author Max B
  * @since 4.1
  */
 class DefaultVaultClientBuilder implements VaultClient.Builder {
@@ -123,7 +127,15 @@ class DefaultVaultClientBuilder implements VaultClient.Builder {
 
 	@Override
 	public VaultClient build() {
-		return new DefaultVaultClient(this.builder.build(), this.uriBuilderFactory, this);
+		List<HttpMessageConverter<?>> converters = new ArrayList<>();
+		RestClient client = this.builder.clone().configureMessageConverters(it -> it
+				.configureMessageConvertersList(converters::addAll)).build();
+		// Adding a configurer disables RestClient's implicit defaults on an
+		// unconfigured builder.
+		if (converters.isEmpty()) {
+			client = this.builder.build();
+		}
+		return new DefaultVaultClient(client, this.uriBuilderFactory, this, converters);
 	}
 
 }
