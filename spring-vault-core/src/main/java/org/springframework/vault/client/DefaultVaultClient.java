@@ -19,6 +19,7 @@ package org.springframework.vault.client;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.Consumer;
@@ -31,8 +32,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
+import org.springframework.vault.support.JacksonCompat.MessageConverterSource;
 import org.springframework.vault.support.VaultResponse;
 import org.springframework.vault.support.WrappedMetadata;
 import org.springframework.web.client.HttpStatusCodeException;
@@ -45,12 +48,13 @@ import org.springframework.web.util.UriBuilderFactory;
  * factory methods.
  *
  * @author Mark Paluch
+ * @author Max B
  * @see VaultClient#create()
  * @see VaultClient#create(String)
  * @see VaultClient#builder()
  * @since 4.1
  */
-class DefaultVaultClient implements VaultClient {
+class DefaultVaultClient implements VaultClient, MessageConverterSource {
 
 	private final RestClient client;
 
@@ -58,11 +62,15 @@ class DefaultVaultClient implements VaultClient {
 
 	private final Builder builder;
 
+	private final List<HttpMessageConverter<?>> messageConverters;
 
-	DefaultVaultClient(RestClient client, @Nullable UriBuilderFactory uriBuilderFactory, VaultClient.Builder builder) {
+
+	DefaultVaultClient(RestClient client, @Nullable UriBuilderFactory uriBuilderFactory, VaultClient.Builder builder,
+			List<HttpMessageConverter<?>> messageConverters) {
 		this.client = client;
 		this.uriBuilderFactory = uriBuilderFactory;
 		this.builder = builder;
+		this.messageConverters = List.copyOf(messageConverters);
 	}
 
 
@@ -94,6 +102,11 @@ class DefaultVaultClient implements VaultClient {
 
 	private RequestHeadersBodyPathSpec methodInternal(HttpMethod httpMethod) {
 		return new DefaultRequestHeadersBodyUriSpec(httpMethod, client.method(httpMethod));
+	}
+
+	@Override
+	public List<HttpMessageConverter<?>> messageConverters() {
+		return this.messageConverters;
 	}
 
 	@Override

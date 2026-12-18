@@ -34,6 +34,7 @@ import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.util.Assert;
 import org.springframework.vault.VaultException;
 import org.springframework.vault.authentication.ClientAuthentication;
@@ -49,6 +50,7 @@ import org.springframework.vault.client.VaultHttpHeaders;
 import org.springframework.vault.client.VaultResponses;
 import org.springframework.vault.core.VaultKeyValueOperationsSupport.KeyValueBackend;
 import org.springframework.vault.core.util.KeyValueDelegate;
+import org.springframework.vault.support.JacksonCompat.MessageConverterSource;
 import org.springframework.vault.support.VaultResponse;
 import org.springframework.vault.support.VaultResponseSupport;
 import org.springframework.vault.support.VaultToken;
@@ -74,6 +76,7 @@ import org.springframework.web.client.RestTemplate;
  * sanitize paths before passing them to this interface.
  *
  * @author Mark Paluch
+ * @author Max B
  * @see SessionManager
  */
 public class VaultTemplate implements InitializingBean, VaultOperations, DisposableBean {
@@ -158,9 +161,12 @@ public class VaultTemplate implements InitializingBean, VaultOperations, Disposa
 		Assert.notNull(sessionManager, "SessionManager must not be null");
 		this.sessionManager = sessionManager;
 		this.dedicatedSessionManager = dedicatedSessionManager;
-		this.statelessTemplate = new RestClientOperationsWrapper(client);
+		List<HttpMessageConverter<?>> converters = client instanceof MessageConverterSource source
+				? source.messageConverters()
+				: List.of();
+		this.statelessTemplate = new RestClientOperationsWrapper(client, converters);
 		this.statelessClient = client;
-		this.sessionTemplate = new RestClientOperationsWrapper(this.sessionClient);
+		this.sessionTemplate = new RestClientOperationsWrapper(this.sessionClient, converters);
 	}
 
 	/**

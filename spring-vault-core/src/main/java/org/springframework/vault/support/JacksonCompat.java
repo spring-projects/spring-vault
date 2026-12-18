@@ -55,6 +55,7 @@ import org.springframework.web.client.RestTemplate;
  * versions.
  *
  * @author Mark Paluch
+ * @author Max B
  * @since 4.0
  */
 @SuppressWarnings("ALL")
@@ -157,6 +158,22 @@ public abstract class JacksonCompat {
 
 
 	/**
+	 * Internal view of the effective HTTP message converters of a built client.
+	 *
+	 * @since 4.2
+	 */
+	public interface MessageConverterSource {
+
+		/**
+		 * Return the message converters in client order.
+		 * @return the configured message converters.
+		 */
+		List<HttpMessageConverter<?>> messageConverters();
+
+	}
+
+
+	/**
 	 * Accessor for {@code ObjectMapper} that provides methods to serialize and
 	 * deserialize JSON.
 	 */
@@ -173,9 +190,9 @@ public abstract class JacksonCompat {
 
 		/**
 		 * Create an accessor from the given {@link VaultOperations} context.
-		 * <p>If a {@link RestTemplate} with a compatible Jackson converter is
-		 * available, that converter's mapper is used. Otherwise, this method falls back
-		 * to {@link #create()}.
+		 * <p>If a compatible Jackson converter is available on the session client, that
+		 * converter's mapper is used. Otherwise, this method falls back to
+		 * {@link #create()}.
 		 * @param vaultOperations the operations used to access the current Vault
 		 * session.
 		 * @return an {@link ObjectMapperAccessor} for the current session context.
@@ -183,13 +200,16 @@ public abstract class JacksonCompat {
 		static ObjectMapperAccessor from(VaultOperations vaultOperations) {
 
 			return vaultOperations.doWithSession(operations -> {
+				List<HttpMessageConverter<?>> converters;
 				if (operations instanceof RestTemplate template) {
-					ObjectMapperAccessor accessor = compat.getObjectMapperAccessor(template.getMessageConverters());
-					if (accessor != null) {
-						return accessor;
-					}
+					converters = template.getMessageConverters();
+				} else if (operations instanceof MessageConverterSource source) {
+					converters = source.messageConverters();
+				} else {
+					return create();
 				}
-				return ObjectMapperAccessor.create();
+				ObjectMapperAccessor accessor = compat.getObjectMapperAccessor(converters);
+				return accessor != null ? accessor : create();
 			});
 		}
 
